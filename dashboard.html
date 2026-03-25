@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="page_title">LingoPair — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5F0;--white:#FFFFFF;--ink:#1A1814;--ink2:#2d2a25;
+  --muted:#8A8680;--border:#E2DDD6;--accent:#2D5BE3;
+  --accent-h:#1e49c4;--accent-l:#EEF2FD;--gold:#C8A96E;
+  --green:#22c55e;--green-l:#dcfce7;--green-d:#16a34a;
+  --red:#ef4444;--red-l:#fee2e2;
+  --sidebar-w:232px;--radius:14px;--radius-lg:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh;}
+.sidebar{background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border);font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--ink);display:block;cursor:default;}
+.sidebar-logo sup{font-family:'DM Sans',sans-serif;font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);vertical-align:super;margin-left:2px;}
+.sidebar-nav{flex:1;padding:12px 10px;}
+.nav-section{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:14px 8px 5px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:.875rem;color:var(--muted);text-decoration:none;cursor:pointer;transition:all .15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;font-family:inherit;}
+.nav-item:hover{background:var(--bg);color:var(--ink);}
+.nav-item.active{background:var(--accent-l);color:var(--accent);font-weight:500;}
+.nav-icon{font-size:.95rem;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--accent);color:var(--white);font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:20px;display:none;}
+.nav-badge.visible{display:inline-block;}
+.sidebar-bottom{padding:12px 10px;border-top:1px solid var(--border);}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:background .15s;text-decoration:none;color:var(--ink);}
+.sidebar-user:hover{background:var(--bg);}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;overflow:hidden;}
+.user-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.user-name{font-size:.875rem;font-weight:500;line-height:1.2;}
+.user-plan{font-size:.7rem;color:var(--muted);}
+.main{display:flex;flex-direction:column;min-height:100vh;}
+.topbar{height:60px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;background:rgba(247,245,240,.92);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;justify-content:space-between;}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:1.15rem;letter-spacing:-.02em;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:all .15s;position:relative;}
+.icon-btn:hover{background:var(--bg);border-color:var(--ink);}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--accent);border-radius:50%;border:1.5px solid var(--white);display:none;}
+.notif-dot.visible{display:block;}
+.content{padding:28px;flex:1;}
+.greeting-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;animation:fadeUp .4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.greeting h1{font-family:'DM Serif Display',serif;font-size:1.7rem;letter-spacing:-.03em;margin-bottom:3px;}
+.greeting p{font-size:.875rem;color:var(--muted);font-weight:300;}
+.streak-badge{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;font-size:.82rem;font-weight:500;box-shadow:0 2px 8px rgba(26,24,20,.05);}
+.streak-num{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--gold);line-height:1;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;animation:fadeUp .4s .06s ease both;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;transition:transform .2s,box-shadow .2s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,24,20,.08);}
+.stat-card.accent-card{background:var(--accent);border-color:var(--accent);color:var(--white);}
+.stat-icon{font-size:1.3rem;margin-bottom:12px;}
+.stat-value{font-family:'DM Serif Display',serif;font-size:2rem;letter-spacing:-.04em;line-height:1;margin-bottom:3px;}
+.stat-label{font-size:.78rem;color:var(--muted);}
+.accent-card .stat-label{color:rgba(255,255,255,.55);}
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:24px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.section-title{font-family:'DM Serif Display',serif;font-size:1.1rem;letter-spacing:-.02em;}
+.section-link{font-size:.8rem;color:var(--accent);text-decoration:none;font-weight:500;}
+.section-link:hover{text-decoration:underline;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.card-body{padding:20px;}
+.lang-progress-item{margin-bottom:18px;}
+.lang-progress-item:last-child{margin-bottom:0;}
+.lang-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.lang-flag{font-size:1.1rem;}
+.lang-name{font-size:.875rem;font-weight:500;flex:1;}
+.lang-pct{font-size:.78rem;color:var(--muted);}
+.progress-track{background:var(--bg);border-radius:20px;height:6px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:20px;background:var(--accent);transition:width .8s ease;}
+.progress-fill.gold{background:var(--gold);}
+.progress-fill.green{background:var(--green);}
+.session-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+.session-item:last-child{border-bottom:none;}
+.session-avatar{width:38px;height:38px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;overflow:hidden;}
+.session-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.session-info{flex:1;}
+.session-name{font-size:.875rem;font-weight:500;margin-bottom:1px;}
+.session-meta{font-size:.75rem;color:var(--muted);}
+.match-card{border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:16px;background:var(--white);transition:transform .2s,border-color .2s,box-shadow .2s;cursor:pointer;}
+.match-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 8px 24px rgba(45,91,227,.1);}
+.match-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.match-avatar{width:48px;height:48px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.4rem;overflow:hidden;}
+.match-avatar img{width:100%;height:100%;object-fit:cover;}
+.match-pct{font-size:.75rem;font-weight:700;color:var(--accent);background:var(--accent-l);padding:3px 8px;border-radius:20px;}
+.match-name{font-size:.9rem;font-weight:600;margin-bottom:2px;}
+.match-location{font-size:.75rem;color:var(--muted);margin-bottom:10px;}
+.match-langs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:5px;font-size:.68rem;font-weight:600;}
+.badge-native{background:var(--ink);color:var(--white);}
+.badge-learn{background:var(--accent-l);color:var(--accent);}
+.match-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.match-btn{padding:7px;border-radius:8px;font-size:.75rem;font-weight:500;cursor:pointer;font-family:inherit;text-align:center;transition:all .15s;border:1.5px solid var(--border);background:transparent;color:var(--ink);}
+.match-btn:hover{background:var(--bg);}
+.match-btn.primary{background:var(--ink);color:var(--white);border-color:var(--ink);}
+.match-btn.primary:hover{background:var(--ink2);}
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.activity-item:last-child{border-bottom:none;}
+.activity-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.act-session{background:#EEF2FD;}
+.act-msg{background:var(--green-l);}
+.activity-text{flex:1;font-size:.82rem;line-height:1.55;}
+.activity-time{font-size:.72rem;color:var(--muted);white-space:nowrap;padding-top:2px;}
+.goal-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.goal-item:last-child{border-bottom:none;}
+.goal-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;cursor:pointer;transition:all .15s;}
+.goal-check.done{background:var(--green);border-color:var(--green);color:var(--white);}
+.goal-text{flex:1;font-size:.875rem;}
+.goal-text.done{text-decoration:line-through;color:var(--muted);}
+.goal-xp{font-size:.72rem;color:var(--gold);font-weight:600;}
+.upgrade-banner{background:var(--ink);color:var(--white);border-radius:var(--radius-lg);padding:20px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;animation:fadeUp .4s .3s ease both;}
+.upgrade-text h3{font-family:'DM Serif Display',serif;font-size:1.1rem;letter-spacing:-.02em;margin-bottom:4px;}
+.upgrade-text p{font-size:.8rem;color:rgba(255,255,255,.55);font-weight:300;}
+.upgrade-btn{background:var(--gold);color:var(--white);border:none;padding:10px 20px;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .2s;}
+.upgrade-btn:hover{background:#b8943a;transform:translateY(-1px);}
+.empty-state{text-align:center;padding:32px 20px;color:var(--muted);}
+.empty-state .empty-icon{font-size:2rem;margin-bottom:10px;}
+.empty-state p{font-size:.875rem;margin-bottom:14px;}
+.empty-state a{display:inline-block;padding:8px 18px;background:var(--ink);color:var(--white);border-radius:50px;font-size:.8rem;font-weight:500;text-decoration:none;}
+.skeleton{background:linear-gradient(90deg,var(--border) 25%,var(--bg) 50%,var(--border) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-line{height:14px;margin-bottom:10px;}
+.skel-line.short{width:60%;}
+.skel-line.medium{width:80%;}
+.skel-card{height:80px;border-radius:var(--radius);margin-bottom:12px;}
+@media(max-width:1200px){.two-col{grid-template-columns:1fr;}.three-col{grid-template-columns:1fr 1fr;}}
+@media(max-width:900px){.app{grid-template-columns:1fr;}.sidebar{display:none;}.stats-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.stats-row{grid-template-columns:1fr 1fr;}.three-col{grid-template-columns:1fr;}}
+
+/* LANG SELECTOR */
+.lang-selector{position:relative;}
+.lang-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;transition:all .15s;}
+.lang-btn:hover{background:var(--bg);border-color:var(--ink);}
+.lang-dropdown{position:absolute;top:44px;right:0;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(26,24,20,.12);z-index:100;min-width:160px;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s ease,visibility .2s ease,transform .2s ease;}
+.lang-dropdown.open{opacity:1;visibility:visible;transform:translateY(0);}
+.lang-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-size:.875rem;transition:background .15s;}
+.lang-opt:hover{background:var(--bg);}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <span class="sidebar-logo">LingoPair<sup>Beta</sup></span>
+  <nav class="sidebar-nav">
+    <div class="nav-section" data-i18n="nav_section_main">Main</div>
+    <a class="nav-item active" href="dashboard.html"><span class="nav-icon">🏠</span> <span data-i18n="nav_dashboard">Dashboard</span></a>
+    <a class="nav-item" href="search.html"><span class="nav-icon">🔍</span> <span data-i18n="nav_find">Find Partners</span></a>
+    <a class="nav-item" href="messages.html"><span class="nav-icon">💬</span> <span data-i18n="nav_messages">Messages</span> <span class="nav-badge" id="msg-badge">0</span></a>
+    <div class="nav-section" data-i18n="nav_section_account">Account</div>
+    <a class="nav-item" href="profile.html"><span class="nav-icon">👤</span> <span data-i18n="nav_profile">My Profile</span></a>
+    <a class="nav-item" href="#"><span class="nav-icon">⚙️</span> <span data-i18n="nav_settings">Settings</span></a>
+    <a class="nav-item" href="#" onclick="logout()"><span class="nav-icon">🚪</span> <span data-i18n="nav_logout">Log out</span></a>
+    <a class="nav-item" href="index.html#pricing"><span class="nav-icon">💎</span> <span data-i18n="nav_upgrade">Upgrade</span></a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="profile.html" class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar">🧑</div>
+      <div>
+        <div class="user-name" id="sidebar-name">-</div>
+        <div class="user-plan" id="sidebar-plan" data-i18n-dynamic="plan">Free plan</div>
+      </div>
+      <span style="margin-left:auto;font-size:.8rem;color:var(--muted);">›</span>
+    </a>
+  </div>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-greeting" data-i18n-dynamic="greeting">Good morning 👋</span>
+    <div class="topbar-right">
+      <div class="lang-selector">
+        <button class="lang-btn" id="lang-btn" onclick="toggleLangDropdown()">🌐</button>
+        <div class="lang-dropdown" id="lang-dropdown">
+          <div class="lang-opt" onclick="setLang('en')">🇺🇸 English</div>
+          <div class="lang-opt" onclick="setLang('es')">🇪🇸 Español</div>
+          <div class="lang-opt" onclick="setLang('fr')">🇫🇷 Français</div>
+          <div class="lang-opt" onclick="setLang('de')">🇩🇪 Deutsch</div>
+          <div class="lang-opt" onclick="setLang('it')">🇮🇹 Italiano</div>
+          <div class="lang-opt" onclick="setLang('pt')">🇧🇷 Português</div>
+          <div class="lang-opt" onclick="setLang('ru')">🇷🇺 Русский</div>
+          <div class="lang-opt" onclick="setLang('zh')">🇨🇳 中文</div>
+          <div class="lang-opt" onclick="setLang('ja')">🇯🇵 日本語</div>
+          <div class="lang-opt" onclick="setLang('ar')">🇸🇦 العربية</div>
+          <div class="lang-opt" onclick="setLang('id')">🇮🇩 Indonesia</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="notif-btn" data-i18n-attr="title:notif_title" title="Notifications">
+        <span>🔔</span>
+        <div class="notif-dot" id="notif-dot"></div>
+      </button>
+      <a href="profile.html" style="text-decoration:none;">
+        <div id="topbar-avatar" style="width:34px;height:34px;border-radius:50%;background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;border:1.5px solid var(--border);overflow:hidden;">🧑</div>
+      </a>
+    </div>
+  </div>
+  <div class="content">
+    <div class="greeting-row">
+      <div class="greeting">
+        <h1 data-i18n="your_dashboard">Your dashboard</h1>
+        <p id="greeting-sub" data-i18n-dynamic="date"></p>
+      </div>
+      <div class="streak-badge">
+        <div><div class="streak-num" id="streak-num"></div></div>
+        <div>
+          <div style="font-size:.8rem;font-weight:600;" data-i18n="day_streak">Day streak</div>
+          <div style="font-size:.72rem;color:var(--muted);" id="streak-sub" data-i18n-dynamic="streak_status"></div>
+        </div>
+      </div>
+    </div>
+    <div class="upgrade-banner" id="upgrade-banner" style="display:none;">
+      <div class="upgrade-text">
+        <h3 data-i18n="unlock">Unlock unlimited practice</h3>
+        <p data-i18n="upgrade_desc">Upgrade to Premium for unlimited messages, HD video, and AI correction.</p>
+      </div>
+      <button class="upgrade-btn" id="upgrade-btn" onclick="window.location='index.html#pricing'" data-i18n="upgrade_btn">Upgrade — €9/mo →</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card" style="animation:fadeUp .4s .05s ease both;">
+        <div class="stat-icon">💬</div>
+        <div class="stat-value" id="stat-sessions"></div>
+        <div class="stat-label" data-i18n="messages_sent">Messages sent</div>
+      </div>
+      <div class="stat-card" style="animation:fadeUp .4s .1s ease both;">
+        <div class="stat-icon">🤝</div>
+        <div class="stat-value" id="stat-partners"></div>
+        <div class="stat-label" data-i18n="conversations">Conversations</div>
+      </div>
+      <div class="stat-card" style="animation:fadeUp .4s .15s ease both;">
+        <div class="stat-icon">🌍</div>
+        <div class="stat-value" id="stat-languages"></div>
+        <div class="stat-label" data-i18n="langs_learning">Languages learning</div>
+      </div>
+      <div class="stat-card accent-card" style="animation:fadeUp .4s .2s ease both;">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value" id="stat-members"></div>
+        <div class="stat-label" data-i18n="members">Members on LingoPair</div>
+      </div>
+    </div>
+    <div class="two-col" style="animation:fadeUp .4s .25s ease both;">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title" data-i18n="recent_convs">Recent conversations</div>
+              <a href="messages.html" class="section-link" data-i18n="view_all">View all →</a>
+            </div>
+            <div id="conversations-list">
+              <div class="skel-card skeleton"></div>
+              <div class="skel-card skeleton"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title" data-i18n="langs_title">Languages you're learning</div>
+              <a href="profile.html" class="section-link" data-i18n="edit">Edit →</a>
+            </div>
+            <div id="languages-list">
+              <div class="skel-line skeleton medium"></div>
+              <div class="skel-line skeleton short"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title" data-i18n="todays_goals">Today's goals</div>
+              <span style="font-size:.75rem;color:var(--muted);" id="goals-progress" data-i18n-dynamic="goals_count" data-value="0">0 / 3 done</span>
+            </div>
+            <div class="goal-item"><div class="goal-check" onclick="toggleGoal(this)"></div><div class="goal-text" data-i18n="g1">Send a message to a partner</div><span class="goal-xp">+20 XP</span></div>
+            <div class="goal-item"><div class="goal-check" onclick="toggleGoal(this)"></div><div class="goal-text" data-i18n="g2">Find a new language partner</div><span class="goal-xp">+15 XP</span></div>
+            <div class="goal-item"><div class="goal-check" onclick="toggleGoal(this)"></div><div class="goal-text" data-i18n="g3">Complete your profile</div><span class="goal-xp">+30 XP</span></div>
+            <div style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:5px;"><span style="color:var(--muted);" data-i18n="daily_xp">Daily XP</span><span style="font-weight:600;color:var(--gold);" id="xp-display">0 / 65</span></div>
+              <div class="progress-track"><div class="progress-fill gold" id="xp-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title" data-i18n="recent_activity">Recent activity</div>
+            </div>
+            <div id="activity-list">
+              <div class="skel-line skeleton medium"></div>
+              <div class="skel-line skeleton short"></div>
+              <div class="skel-line skeleton medium"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="animation:fadeUp .4s .3s ease both;">
+      <div class="section-header">
+        <div class="section-title" data-i18n="people">People to connect with</div>
+        <a href="search.html" class="section-link" data-i18n="see_all">See all →</a>
+      </div>
+      <div class="three-col" id="matches-grid">
+        <div class="skel-card skeleton"></div>
+        <div class="skel-card skeleton"></div>
+        <div class="skel-card skeleton"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SELF-CONTAINED I18N MANAGER
+     FIX: Replaces the missing external i18n-manager.js file.
+     All translation keys for 11 languages are defined here.
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+// ── TRANSLATIONS ─────────────────────────────────────────────────────────────
+const TRANSLATIONS = {
+  en: {
+    page_title: 'LingoPair — Dashboard',
+    nav_section_main: 'Main',
+    nav_dashboard: 'Dashboard',
+    nav_find: 'Find Partners',
+    nav_messages: 'Messages',
+    nav_section_account: 'Account',
+    nav_profile: 'My Profile',
+    nav_settings: 'Settings',
+    nav_logout: 'Log out',
+    nav_upgrade: 'Upgrade',
+    notif_title: 'Notifications',
+    your_dashboard: 'Your dashboard',
+    day_streak: 'Day streak',
+    unlock: 'Unlock unlimited practice',
+    upgrade_desc: 'Upgrade to Premium for unlimited messages, HD video, and AI correction.',
+    upgrade_btn: 'Upgrade — €9/mo →',
+    messages_sent: 'Messages sent',
+    conversations: 'Conversations',
+    langs_learning: 'Languages learning',
+    members: 'Members on LingoPair',
+    recent_convs: 'Recent conversations',
+    view_all: 'View all →',
+    langs_title: "Languages you're learning",
+    edit: 'Edit →',
+    todays_goals: "Today's goals",
+    g1: 'Send a message to a partner',
+    g2: 'Find a new language partner',
+    g3: 'Complete your profile',
+    daily_xp: 'Daily XP',
+    recent_activity: 'Recent activity',
+    people: 'People to connect with',
+    see_all: 'See all →',
+    no_convs: 'No conversations yet.',
+    find_first: 'Find your first partner →',
+    no_langs: 'No languages added yet.',
+    add_langs: 'Add languages to your profile →',
+    no_activity: 'No activity yet. Start a conversation!',
+    no_partners: 'No partners found yet.',
+    search_partners: 'Search for partners →',
+    conv_started: 'Started',
+    msg_sent: 'You sent a message',
+    msg_received: 'You received a message',
+    speaks: 'Speaks',
+    learns: 'Learns',
+    native: 'Native',
+    worldwide: 'Worldwide',
+    match_new: 'New match',
+    match_view: 'View profile',
+    match_connect: 'Connect',
+    // Dynamic keys
+    plan_free: 'Free plan',
+    plan_premium: 'Premium plan',
+    plan_pro: 'Pro plan',
+    greeting_morning: 'Good morning 👋',
+    greeting_afternoon: 'Good afternoon 👋',
+    greeting_evening: 'Good evening 👋',
+    streak_keep_up: 'Keep it up!',
+    streak_start: 'Start your streak today!',
+    goals_done: '{done} / 3 done',
+  },
+  es: {
+    page_title: 'LingoPair — Panel',
+    nav_section_main: 'Principal',
+    nav_dashboard: 'Panel',
+    nav_find: 'Buscar compañeros',
+    nav_messages: 'Mensajes',
+    nav_section_account: 'Cuenta',
+    nav_profile: 'Mi perfil',
+    nav_settings: 'Ajustes',
+    nav_logout: 'Cerrar sesión',
+    nav_upgrade: 'Mejorar plan',
+    notif_title: 'Notificaciones',
+    your_dashboard: 'Tu panel',
+    day_streak: 'Días seguidos',
+    unlock: 'Desbloquea práctica ilimitada',
+    upgrade_desc: 'Mejora a Premium para mensajes ilimitados, vídeo HD y corrección con IA.',
+    upgrade_btn: 'Mejorar — €9/mes →',
+    messages_sent: 'Mensajes enviados',
+    conversations: 'Conversaciones',
+    langs_learning: 'Idiomas aprendiendo',
+    members: 'Miembros en LingoPair',
+    recent_convs: 'Conversaciones recientes',
+    view_all: 'Ver todas →',
+    langs_title: 'Idiomas que estás aprendiendo',
+    edit: 'Editar →',
+    todays_goals: 'Objetivos de hoy',
+    g1: 'Envía un mensaje a un compañero',
+    g2: 'Encuentra un nuevo compañero',
+    g3: 'Completa tu perfil',
+    daily_xp: 'XP diario',
+    recent_activity: 'Actividad reciente',
+    people: 'Personas para conectar',
+    see_all: 'Ver todos →',
+    no_convs: 'Aún no hay conversaciones.',
+    find_first: 'Encuentra tu primer compañero →',
+    no_langs: 'Aún no has añadido idiomas.',
+    add_langs: 'Añade idiomas a tu perfil →',
+    no_activity: 'Sin actividad aún. ¡Empieza una conversación!',
+    no_partners: 'Aún no se encontraron compañeros.',
+    search_partners: 'Buscar compañeros →',
+    conv_started: 'Iniciado',
+    msg_sent: 'Enviaste un mensaje',
+    msg_received: 'Recibiste un mensaje',
+    speaks: 'Habla',
+    learns: 'Aprende',
+    native: 'Nativo',
+    worldwide: 'En todo el mundo',
+    match_new: 'Nueva coincidencia',
+    match_view: 'Ver perfil',
+    match_connect: 'Conectar',
+    plan_free: 'Plan gratuito',
+    plan_premium: 'Plan Premium',
+    plan_pro: 'Plan Pro',
+    greeting_morning: 'Buenos días 👋',
+    greeting_afternoon: 'Buenas tardes 👋',
+    greeting_evening: 'Buenas noches 👋',
+    streak_keep_up: '¡Sigue así!',
+    streak_start: '¡Empieza tu racha hoy!',
+    goals_done: '{done} / 3 completados',
+  },
+  fr: {
+    page_title: 'LingoPair — Tableau de bord',
+    nav_section_main: 'Principal',
+    nav_dashboard: 'Tableau de bord',
+    nav_find: 'Trouver des partenaires',
+    nav_messages: 'Messages',
+    nav_section_account: 'Compte',
+    nav_profile: 'Mon profil',
+    nav_settings: 'Paramètres',
+    nav_logout: 'Se déconnecter',
+    nav_upgrade: 'Améliorer',
+    notif_title: 'Notifications',
+    your_dashboard: 'Votre tableau de bord',
+    day_streak: 'Jours consécutifs',
+    unlock: 'Débloquez la pratique illimitée',
+    upgrade_desc: 'Passez à Premium pour des messages illimités, la vidéo HD et la correction IA.',
+    upgrade_btn: 'Améliorer — 9 €/mois →',
+    messages_sent: 'Messages envoyés',
+    conversations: 'Conversations',
+    langs_learning: 'Langues en apprentissage',
+    members: 'Membres sur LingoPair',
+    recent_convs: 'Conversations récentes',
+    view_all: 'Voir tout →',
+    langs_title: 'Langues que vous apprenez',
+    edit: 'Modifier →',
+    todays_goals: "Objectifs d'aujourd'hui",
+    g1: 'Envoyer un message à un partenaire',
+    g2: 'Trouver un nouveau partenaire',
+    g3: 'Compléter votre profil',
+    daily_xp: 'XP quotidien',
+    recent_activity: 'Activité récente',
+    people: 'Personnes à contacter',
+    see_all: 'Voir tout →',
+    no_convs: 'Pas encore de conversations.',
+    find_first: 'Trouvez votre premier partenaire →',
+    no_langs: 'Aucune langue ajoutée.',
+    add_langs: 'Ajoutez des langues à votre profil →',
+    no_activity: 'Pas encore d\'activité. Commencez une conversation !',
+    no_partners: 'Aucun partenaire trouvé.',
+    search_partners: 'Rechercher des partenaires →',
+    conv_started: 'Commencé',
+    msg_sent: 'Vous avez envoyé un message',
+    msg_received: 'Vous avez reçu un message',
+    speaks: 'Parle',
+    learns: 'Apprend',
+    native: 'Natif',
+    worldwide: 'Dans le monde entier',
+    match_new: 'Nouvelle correspondance',
+    match_view: 'Voir le profil',
+    match_connect: 'Connecter',
+    plan_free: 'Plan gratuit',
+    plan_premium: 'Plan Premium',
+    plan_pro: 'Plan Pro',
+    greeting_morning: 'Bonjour 👋',
+    greeting_afternoon: 'Bon après-midi 👋',
+    greeting_evening: 'Bonsoir 👋',
+    streak_keep_up: 'Continuez comme ça !',
+    streak_start: 'Commencez votre série aujourd\'hui !',
+    goals_done: '{done} / 3 terminés',
+  },
+  de: {
+    page_title: 'LingoPair — Dashboard',
+    nav_section_main: 'Hauptmenü',
+    nav_dashboard: 'Dashboard',
+    nav_find: 'Partner finden',
+    nav_messages: 'Nachrichten',
+    nav_section_account: 'Konto',
+    nav_profile: 'Mein Profil',
+    nav_settings: 'Einstellungen',
+    nav_logout: 'Abmelden',
+    nav_upgrade: 'Upgrade',
+    notif_title: 'Benachrichtigungen',
+    your_dashboard: 'Dein Dashboard',
+    day_streak: 'Tage in Folge',
+    unlock: 'Unbegrenzte Übung freischalten',
+    upgrade_desc: 'Upgrade auf Premium für unbegrenzte Nachrichten, HD-Video und KI-Korrektur.',
+    upgrade_btn: 'Upgrade — 9 €/Monat →',
+    messages_sent: 'Gesendete Nachrichten',
+    conversations: 'Gespräche',
+    langs_learning: 'Sprachen im Lernen',
+    members: 'Mitglieder auf LingoPair',
+    recent_convs: 'Letzte Gespräche',
+    view_all: 'Alle anzeigen →',
+    langs_title: 'Sprachen, die du lernst',
+    edit: 'Bearbeiten →',
+    todays_goals: 'Heutige Ziele',
+    g1: 'Sende eine Nachricht an einen Partner',
+    g2: 'Finde einen neuen Sprachpartner',
+    g3: 'Vervollständige dein Profil',
+    daily_xp: 'Tägliche XP',
+    recent_activity: 'Letzte Aktivität',
+    people: 'Personen zum Vernetzen',
+    see_all: 'Alle anzeigen →',
+    no_convs: 'Noch keine Gespräche.',
+    find_first: 'Finde deinen ersten Partner →',
+    no_langs: 'Noch keine Sprachen hinzugefügt.',
+    add_langs: 'Sprachen zu deinem Profil hinzufügen →',
+    no_activity: 'Noch keine Aktivität. Starte ein Gespräch!',
+    no_partners: 'Noch keine Partner gefunden.',
+    search_partners: 'Nach Partnern suchen →',
+    conv_started: 'Gestartet',
+    msg_sent: 'Du hast eine Nachricht gesendet',
+    msg_received: 'Du hast eine Nachricht erhalten',
+    speaks: 'Spricht',
+    learns: 'Lernt',
+    native: 'Muttersprache',
+    worldwide: 'Weltweit',
+    match_new: 'Neue Übereinstimmung',
+    match_view: 'Profil ansehen',
+    match_connect: 'Verbinden',
+    plan_free: 'Kostenloser Plan',
+    plan_premium: 'Premium-Plan',
+    plan_pro: 'Pro-Plan',
+    greeting_morning: 'Guten Morgen 👋',
+    greeting_afternoon: 'Guten Tag 👋',
+    greeting_evening: 'Guten Abend 👋',
+    streak_keep_up: 'Weiter so!',
+    streak_start: 'Starte heute deine Serie!',
+    goals_done: '{done} / 3 erledigt',
+  },
+  it: {
+    page_title: 'LingoPair — Dashboard',
+    nav_section_main: 'Principale',
+    nav_dashboard: 'Dashboard',
+    nav_find: 'Trova partner',
+    nav_messages: 'Messaggi',
+    nav_section_account: 'Account',
+    nav_profile: 'Il mio profilo',
+    nav_settings: 'Impostazioni',
+    nav_logout: 'Esci',
+    nav_upgrade: 'Aggiorna',
+    notif_title: 'Notifiche',
+    your_dashboard: 'La tua dashboard',
+    day_streak: 'Giorni consecutivi',
+    unlock: 'Sblocca la pratica illimitata',
+    upgrade_desc: 'Passa a Premium per messaggi illimitati, video HD e correzione IA.',
+    upgrade_btn: 'Aggiorna — €9/mese →',
+    messages_sent: 'Messaggi inviati',
+    conversations: 'Conversazioni',
+    langs_learning: 'Lingue in apprendimento',
+    members: 'Membri su LingoPair',
+    recent_convs: 'Conversazioni recenti',
+    view_all: 'Vedi tutto →',
+    langs_title: 'Lingue che stai imparando',
+    edit: 'Modifica →',
+    todays_goals: 'Obiettivi di oggi',
+    g1: 'Invia un messaggio a un partner',
+    g2: 'Trova un nuovo partner linguistico',
+    g3: 'Completa il tuo profilo',
+    daily_xp: 'XP giornaliero',
+    recent_activity: 'Attività recente',
+    people: 'Persone con cui connettersi',
+    see_all: 'Vedi tutto →',
+    no_convs: 'Nessuna conversazione ancora.',
+    find_first: 'Trova il tuo primo partner →',
+    no_langs: 'Nessuna lingua aggiunta.',
+    add_langs: 'Aggiungi lingue al tuo profilo →',
+    no_activity: 'Nessuna attività ancora. Inizia una conversazione!',
+    no_partners: 'Nessun partner trovato.',
+    search_partners: 'Cerca partner →',
+    conv_started: 'Iniziato',
+    msg_sent: 'Hai inviato un messaggio',
+    msg_received: 'Hai ricevuto un messaggio',
+    speaks: 'Parla',
+    learns: 'Impara',
+    native: 'Madrelingua',
+    worldwide: 'In tutto il mondo',
+    match_new: 'Nuova corrispondenza',
+    match_view: 'Vedi profilo',
+    match_connect: 'Connetti',
+    plan_free: 'Piano gratuito',
+    plan_premium: 'Piano Premium',
+    plan_pro: 'Piano Pro',
+    greeting_morning: 'Buongiorno 👋',
+    greeting_afternoon: 'Buon pomeriggio 👋',
+    greeting_evening: 'Buonasera 👋',
+    streak_keep_up: 'Continua così!',
+    streak_start: 'Inizia la tua serie oggi!',
+    goals_done: '{done} / 3 completati',
+  },
+  pt: {
+    page_title: 'LingoPair — Painel',
+    nav_section_main: 'Principal',
+    nav_dashboard: 'Painel',
+    nav_find: 'Encontrar parceiros',
+    nav_messages: 'Mensagens',
+    nav_section_account: 'Conta',
+    nav_profile: 'Meu perfil',
+    nav_settings: 'Configurações',
+    nav_logout: 'Sair',
+    nav_upgrade: 'Atualizar',
+    notif_title: 'Notificações',
+    your_dashboard: 'Seu painel',
+    day_streak: 'Dias seguidos',
+    unlock: 'Desbloqueie prática ilimitada',
+    upgrade_desc: 'Atualize para Premium para mensagens ilimitadas, vídeo HD e correção por IA.',
+    upgrade_btn: 'Atualizar — €9/mês →',
+    messages_sent: 'Mensagens enviadas',
+    conversations: 'Conversas',
+    langs_learning: 'Idiomas aprendendo',
+    members: 'Membros no LingoPair',
+    recent_convs: 'Conversas recentes',
+    view_all: 'Ver tudo →',
+    langs_title: 'Idiomas que você está aprendendo',
+    edit: 'Editar →',
+    todays_goals: 'Metas de hoje',
+    g1: 'Envie uma mensagem a um parceiro',
+    g2: 'Encontre um novo parceiro de idiomas',
+    g3: 'Complete seu perfil',
+    daily_xp: 'XP diário',
+    recent_activity: 'Atividade recente',
+    people: 'Pessoas para se conectar',
+    see_all: 'Ver tudo →',
+    no_convs: 'Nenhuma conversa ainda.',
+    find_first: 'Encontre seu primeiro parceiro →',
+    no_langs: 'Nenhum idioma adicionado.',
+    add_langs: 'Adicione idiomas ao seu perfil →',
+    no_activity: 'Nenhuma atividade ainda. Inicie uma conversa!',
+    no_partners: 'Nenhum parceiro encontrado.',
+    search_partners: 'Buscar parceiros →',
+    conv_started: 'Iniciado',
+    msg_sent: 'Você enviou uma mensagem',
+    msg_received: 'Você recebeu uma mensagem',
+    speaks: 'Fala',
+    learns: 'Aprende',
+    native: 'Nativo',
+    worldwide: 'Em todo o mundo',
+    match_new: 'Nova correspondência',
+    match_view: 'Ver perfil',
+    match_connect: 'Conectar',
+    plan_free: 'Plano gratuito',
+    plan_premium: 'Plano Premium',
+    plan_pro: 'Plano Pro',
+    greeting_morning: 'Bom dia 👋',
+    greeting_afternoon: 'Boa tarde 👋',
+    greeting_evening: 'Boa noite 👋',
+    streak_keep_up: 'Continue assim!',
+    streak_start: 'Comece sua sequência hoje!',
+    goals_done: '{done} / 3 concluídos',
+  },
+  ru: {
+    page_title: 'LingoPair — Панель',
+    nav_section_main: 'Главное',
+    nav_dashboard: 'Панель',
+    nav_find: 'Найти партнёров',
+    nav_messages: 'Сообщения',
+    nav_section_account: 'Аккаунт',
+    nav_profile: 'Мой профиль',
+    nav_settings: 'Настройки',
+    nav_logout: 'Выйти',
+    nav_upgrade: 'Улучшить',
+    notif_title: 'Уведомления',
+    your_dashboard: 'Ваша панель',
+    day_streak: 'Дней подряд',
+    unlock: 'Разблокировать безлимитную практику',
+    upgrade_desc: 'Перейдите на Premium для безлимитных сообщений, HD-видео и исправления ИИ.',
+    upgrade_btn: 'Улучшить — €9/мес →',
+    messages_sent: 'Отправлено сообщений',
+    conversations: 'Разговоры',
+    langs_learning: 'Изучаемые языки',
+    members: 'Участников на LingoPair',
+    recent_convs: 'Недавние разговоры',
+    view_all: 'Смотреть все →',
+    langs_title: 'Языки, которые вы изучаете',
+    edit: 'Изменить →',
+    todays_goals: 'Цели на сегодня',
+    g1: 'Отправить сообщение партнёру',
+    g2: 'Найти нового языкового партнёра',
+    g3: 'Заполнить профиль',
+    daily_xp: 'Дневной XP',
+    recent_activity: 'Недавняя активность',
+    people: 'Люди для общения',
+    see_all: 'Смотреть все →',
+    no_convs: 'Разговоров пока нет.',
+    find_first: 'Найдите первого партнёра →',
+    no_langs: 'Языки ещё не добавлены.',
+    add_langs: 'Добавьте языки в профиль →',
+    no_activity: 'Активности пока нет. Начните разговор!',
+    no_partners: 'Партнёры не найдены.',
+    search_partners: 'Искать партнёров →',
+    conv_started: 'Начато',
+    msg_sent: 'Вы отправили сообщение',
+    msg_received: 'Вы получили сообщение',
+    speaks: 'Говорит',
+    learns: 'Учит',
+    native: 'Родной',
+    worldwide: 'По всему миру',
+    match_new: 'Новое совпадение',
+    match_view: 'Посмотреть профиль',
+    match_connect: 'Связаться',
+    plan_free: 'Бесплатный план',
+    plan_premium: 'Premium-план',
+    plan_pro: 'Pro-план',
+    greeting_morning: 'Доброе утро 👋',
+    greeting_afternoon: 'Добрый день 👋',
+    greeting_evening: 'Добрый вечер 👋',
+    streak_keep_up: 'Так держать!',
+    streak_start: 'Начните серию сегодня!',
+    goals_done: '{done} / 3 выполнено',
+  },
+  zh: {
+    page_title: 'LingoPair — 控制台',
+    nav_section_main: '主菜单',
+    nav_dashboard: '控制台',
+    nav_find: '寻找伙伴',
+    nav_messages: '消息',
+    nav_section_account: '账户',
+    nav_profile: '我的资料',
+    nav_settings: '设置',
+    nav_logout: '退出登录',
+    nav_upgrade: '升级',
+    notif_title: '通知',
+    your_dashboard: '您的控制台',
+    day_streak: '连续天数',
+    unlock: '解锁无限练习',
+    upgrade_desc: '升级至 Premium，享受无限消息、高清视频和 AI 纠错。',
+    upgrade_btn: '升级 — €9/月 →',
+    messages_sent: '已发送消息',
+    conversations: '对话',
+    langs_learning: '正在学习的语言',
+    members: 'LingoPair 会员',
+    recent_convs: '最近对话',
+    view_all: '查看全部 →',
+    langs_title: '您正在学习的语言',
+    edit: '编辑 →',
+    todays_goals: '今日目标',
+    g1: '向伙伴发送消息',
+    g2: '找到新的语言伙伴',
+    g3: '完善您的资料',
+    daily_xp: '每日 XP',
+    recent_activity: '最近活动',
+    people: '可以联系的人',
+    see_all: '查看全部 →',
+    no_convs: '暂无对话。',
+    find_first: '找到您的第一个伙伴 →',
+    no_langs: '尚未添加语言。',
+    add_langs: '在您的资料中添加语言 →',
+    no_activity: '暂无活动。开始一段对话吧！',
+    no_partners: '暂未找到伙伴。',
+    search_partners: '搜索伙伴 →',
+    conv_started: '开始于',
+    msg_sent: '您发送了一条消息',
+    msg_received: '您收到了一条消息',
+    speaks: '母语',
+    learns: '学习',
+    native: '母语',
+    worldwide: '全球',
+    match_new: '新匹配',
+    match_view: '查看资料',
+    match_connect: '联系',
+    plan_free: '免费计划',
+    plan_premium: 'Premium 计划',
+    plan_pro: 'Pro 计划',
+    greeting_morning: '早上好 👋',
+    greeting_afternoon: '下午好 👋',
+    greeting_evening: '晚上好 👋',
+    streak_keep_up: '继续保持！',
+    streak_start: '今天开始您的连续记录！',
+    goals_done: '{done} / 3 已完成',
+  },
+  ja: {
+    page_title: 'LingoPair — ダッシュボード',
+    nav_section_main: 'メイン',
+    nav_dashboard: 'ダッシュボード',
+    nav_find: 'パートナーを探す',
+    nav_messages: 'メッセージ',
+    nav_section_account: 'アカウント',
+    nav_profile: 'マイプロフィール',
+    nav_settings: '設定',
+    nav_logout: 'ログアウト',
+    nav_upgrade: 'アップグレード',
+    notif_title: '通知',
+    your_dashboard: 'あなたのダッシュボード',
+    day_streak: '連続日数',
+    unlock: '無制限の練習をアンロック',
+    upgrade_desc: 'Premiumにアップグレードして、無制限のメッセージ、HD動画、AI添削を利用しましょう。',
+    upgrade_btn: 'アップグレード — €9/月 →',
+    messages_sent: '送信済みメッセージ',
+    conversations: '会話',
+    langs_learning: '学習中の言語',
+    members: 'LingoPairのメンバー',
+    recent_convs: '最近の会話',
+    view_all: 'すべて表示 →',
+    langs_title: '学習中の言語',
+    edit: '編集 →',
+    todays_goals: '今日の目標',
+    g1: 'パートナーにメッセージを送る',
+    g2: '新しい言語パートナーを見つける',
+    g3: 'プロフィールを完成させる',
+    daily_xp: '1日のXP',
+    recent_activity: '最近のアクティビティ',
+    people: 'つながれる人',
+    see_all: 'すべて表示 →',
+    no_convs: 'まだ会話はありません。',
+    find_first: '最初のパートナーを見つける →',
+    no_langs: '言語がまだ追加されていません。',
+    add_langs: 'プロフィールに言語を追加 →',
+    no_activity: 'まだアクティビティはありません。会話を始めましょう！',
+    no_partners: 'パートナーが見つかりません。',
+    search_partners: 'パートナーを検索 →',
+    conv_started: '開始',
+    msg_sent: 'メッセージを送信しました',
+    msg_received: 'メッセージを受信しました',
+    speaks: '話す',
+    learns: '学ぶ',
+    native: 'ネイティブ',
+    worldwide: '世界中',
+    match_new: '新しいマッチ',
+    match_view: 'プロフィールを見る',
+    match_connect: 'つながる',
+    plan_free: '無料プラン',
+    plan_premium: 'Premiumプラン',
+    plan_pro: 'Proプラン',
+    greeting_morning: 'おはようございます 👋',
+    greeting_afternoon: 'こんにちは 👋',
+    greeting_evening: 'こんばんは 👋',
+    streak_keep_up: 'その調子！',
+    streak_start: '今日からストリークを始めよう！',
+    goals_done: '{done} / 3 完了',
+  },
+  ar: {
+    page_title: 'LingoPair — لوحة التحكم',
+    nav_section_main: 'الرئيسية',
+    nav_dashboard: 'لوحة التحكم',
+    nav_find: 'إيجاد شركاء',
+    nav_messages: 'الرسائل',
+    nav_section_account: 'الحساب',
+    nav_profile: 'ملفي الشخصي',
+    nav_settings: 'الإعدادات',
+    nav_logout: 'تسجيل الخروج',
+    nav_upgrade: 'ترقية',
+    notif_title: 'الإشعارات',
+    your_dashboard: 'لوحة تحكمك',
+    day_streak: 'أيام متتالية',
+    unlock: 'افتح ممارسة غير محدودة',
+    upgrade_desc: 'قم بالترقية إلى Premium للرسائل غير المحدودة وفيديو HD وتصحيح الذكاء الاصطناعي.',
+    upgrade_btn: 'ترقية — €9/شهر →',
+    messages_sent: 'الرسائل المرسلة',
+    conversations: 'المحادثات',
+    langs_learning: 'اللغات قيد التعلم',
+    members: 'الأعضاء في LingoPair',
+    recent_convs: 'المحادثات الأخيرة',
+    view_all: 'عرض الكل →',
+    langs_title: 'اللغات التي تتعلمها',
+    edit: 'تعديل →',
+    todays_goals: 'أهداف اليوم',
+    g1: 'أرسل رسالة إلى شريك',
+    g2: 'ابحث عن شريك لغوي جديد',
+    g3: 'أكمل ملفك الشخصي',
+    daily_xp: 'XP اليومي',
+    recent_activity: 'النشاط الأخير',
+    people: 'أشخاص للتواصل معهم',
+    see_all: 'عرض الكل →',
+    no_convs: 'لا توجد محادثات بعد.',
+    find_first: 'ابحث عن شريكك الأول →',
+    no_langs: 'لم تُضف أي لغات بعد.',
+    add_langs: 'أضف لغات إلى ملفك الشخصي →',
+    no_activity: 'لا يوجد نشاط بعد. ابدأ محادثة!',
+    no_partners: 'لم يُعثر على شركاء بعد.',
+    search_partners: 'البحث عن شركاء →',
+    conv_started: 'بدأ',
+    msg_sent: 'لقد أرسلت رسالة',
+    msg_received: 'لقد تلقيت رسالة',
+    speaks: 'يتحدث',
+    learns: 'يتعلم',
+    native: 'لغة أم',
+    worldwide: 'في جميع أنحاء العالم',
+    match_new: 'تطابق جديد',
+    match_view: 'عرض الملف الشخصي',
+    match_connect: 'تواصل',
+    plan_free: 'الخطة المجانية',
+    plan_premium: 'خطة Premium',
+    plan_pro: 'خطة Pro',
+    greeting_morning: 'صباح الخير 👋',
+    greeting_afternoon: 'مساء الخير 👋',
+    greeting_evening: 'مساء النور 👋',
+    streak_keep_up: 'استمر هكذا!',
+    streak_start: 'ابدأ سلسلتك اليوم!',
+    goals_done: '{done} / 3 مكتمل',
+  },
+  id: {
+    page_title: 'LingoPair — Dasbor',
+    nav_section_main: 'Utama',
+    nav_dashboard: 'Dasbor',
+    nav_find: 'Cari Mitra',
+    nav_messages: 'Pesan',
+    nav_section_account: 'Akun',
+    nav_profile: 'Profil Saya',
+    nav_settings: 'Pengaturan',
+    nav_logout: 'Keluar',
+    nav_upgrade: 'Tingkatkan',
+    notif_title: 'Notifikasi',
+    your_dashboard: 'Dasbor Anda',
+    day_streak: 'Hari berturut-turut',
+    unlock: 'Buka latihan tanpa batas',
+    upgrade_desc: 'Tingkatkan ke Premium untuk pesan tak terbatas, video HD, dan koreksi AI.',
+    upgrade_btn: 'Tingkatkan — €9/bln →',
+    messages_sent: 'Pesan terkirim',
+    conversations: 'Percakapan',
+    langs_learning: 'Bahasa yang dipelajari',
+    members: 'Anggota di LingoPair',
+    recent_convs: 'Percakapan terbaru',
+    view_all: 'Lihat semua →',
+    langs_title: 'Bahasa yang Anda pelajari',
+    edit: 'Edit →',
+    todays_goals: 'Target hari ini',
+    g1: 'Kirim pesan ke mitra',
+    g2: 'Temukan mitra bahasa baru',
+    g3: 'Lengkapi profil Anda',
+    daily_xp: 'XP harian',
+    recent_activity: 'Aktivitas terbaru',
+    people: 'Orang untuk dihubungi',
+    see_all: 'Lihat semua →',
+    no_convs: 'Belum ada percakapan.',
+    find_first: 'Temukan mitra pertama Anda →',
+    no_langs: 'Belum ada bahasa yang ditambahkan.',
+    add_langs: 'Tambahkan bahasa ke profil Anda →',
+    no_activity: 'Belum ada aktivitas. Mulai percakapan!',
+    no_partners: 'Belum ada mitra ditemukan.',
+    search_partners: 'Cari mitra →',
+    conv_started: 'Dimulai',
+    msg_sent: 'Anda mengirim pesan',
+    msg_received: 'Anda menerima pesan',
+    speaks: 'Berbicara',
+    learns: 'Belajar',
+    native: 'Bahasa ibu',
+    worldwide: 'Di seluruh dunia',
+    match_new: 'Kecocokan baru',
+    match_view: 'Lihat profil',
+    match_connect: 'Hubungkan',
+    plan_free: 'Paket gratis',
+    plan_premium: 'Paket Premium',
+    plan_pro: 'Paket Pro',
+    greeting_morning: 'Selamat pagi 👋',
+    greeting_afternoon: 'Selamat siang 👋',
+    greeting_evening: 'Selamat malam 👋',
+    streak_keep_up: 'Pertahankan!',
+    streak_start: 'Mulai streak Anda hari ini!',
+    goals_done: '{done} / 3 selesai',
+  },
+};
+
+// ── I18N MANAGER CLASS ────────────────────────────────────────────────────────
+// FIX: Replaces the missing external i18n-manager.js with a fully self-contained
+//      implementation that supports data-i18n, data-i18n-dynamic, data-i18n-attr,
+//      t(), timeAgo(), and language persistence via localStorage.
+class I18nManager {
+  constructor(defaultLang = 'en') {
+    this.translations = TRANSLATIONS;
+    // Retrieve stored language or use default
+    const storedLang = localStorage.getItem('lingopair_lang');
+    this.lang = (storedLang && this.translations[storedLang]) ? storedLang : defaultLang;
+    // Ensure the language is valid
+    if (!this.translations[this.lang]) {
+      this.lang = defaultLang;
+    }
+    console.log('[i18n] Constructor: language set to', this.lang);
+  }
+
+  init() {
+    // Ensure language is still valid before applying
+    if (!this.translations[this.lang]) {
+      console.warn('[i18n] Invalid language detected, resetting to en');
+      this.lang = 'en';
+    }
+    document.documentElement.lang = this.lang;
+    this.applyTranslations();
+    // Update the language button to show the active language flag
+    this._updateLangButton();
+    console.log('[i18n] Initialized with language:', this.lang);
+  }
+
+  /** Get a translated string, with optional {placeholder} interpolation */
+  t(key, vars = {}) {
+    // Always use the current language from this.lang
+    const dict = this.translations[this.lang];
+    if (!dict) {
+      console.warn('[i18n] Dictionary not found for language:', this.lang);
+      return key;
+    }
+    let str = dict[key] || this.translations['en'][key] || key;
+    Object.entries(vars).forEach(([k, v]) => { str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), v); });
+    return str;
+  }
+
+  /** Apply all translations to the entire document (or a subtree) */
+  applyTranslations(root = document) {
+    // 1. Static keys: data-i18n="key"
+    root.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      el.textContent = this.t(key);
+    });
+
+    // 2. Dynamic keys: data-i18n-dynamic="type" with optional data-value
+    root.querySelectorAll('[data-i18n-dynamic]').forEach(el => {
+      const type = el.getAttribute('data-i18n-dynamic');
+      const val = el.dataset.value;
+      el.textContent = this._resolveDynamic(type, val);
+    });
+
+    // 3. Attribute keys: data-i18n-attr="attr:key[,attr:key]"
+    root.querySelectorAll('[data-i18n-attr]').forEach(el => {
+      el.getAttribute('data-i18n-attr').split(',').forEach(pair => {
+        const [attr, key] = pair.trim().split(':');
+        if (attr && key) el.setAttribute(attr, this.t(key));
+      });
+    });
+
+    // 4. Page title
+    if (root === document) {
+      const titleEl = document.querySelector('title[data-i18n]');
+      if (titleEl) document.title = this.t(titleEl.getAttribute('data-i18n'));
+    }
+  }
+
+  /** Resolve a dynamic translation based on its type and current value */
+  _resolveDynamic(type, val) {
+    const h = new Date().getHours();
+    switch (type) {
+      case 'greeting':
+        if (h < 12) return this.t('greeting_morning');
+        if (h < 18) return this.t('greeting_afternoon');
+        return this.t('greeting_evening');
+      case 'date': {
+        const locale = this._locale();
+        return new Date().toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      }
+      case 'streak_status':
+        if (val === 'keep_up') return this.t('streak_keep_up');
+        return this.t('streak_start');
+      case 'plan': {
+        const p = (val || 'free').trim().toLowerCase();
+        return this.t(`plan_${p}`) || this.t('plan_free');
+      }
+      case 'goals_count':
+        return this.t('goals_done', { done: val || '0' });
+      // Legacy dynamic keys for goal text (now static data-i18n, kept for safety)
+      case 'g1': return this.t('g1');
+      case 'g2': return this.t('g2');
+      case 'g3': return this.t('g3');
+      default: return '';
+    }
+  }
+
+  /** Translate only a specific DOM subtree (used after dynamic rendering) */
+  translateNode(node) {
+    this.applyTranslations(node);
+  }
+
+  /** Human-readable relative time string */
+  timeAgo(dateStr) {
+    if (!dateStr) return '';
+    const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+    if (diff < 60) return this._ago(diff, 'second');
+    if (diff < 3600) return this._ago(Math.floor(diff / 60), 'minute');
+    if (diff < 86400) return this._ago(Math.floor(diff / 3600), 'hour');
+    return this._ago(Math.floor(diff / 86400), 'day');
+  }
+
+  _ago(n, unit) {
+    try {
+      return new Intl.RelativeTimeFormat(this._locale(), { numeric: 'auto' }).format(-n, unit);
+    } catch {
+      return `${n} ${unit}${n !== 1 ? 's' : ''} ago`;
+    }
+  }
+
+  _locale() {
+    const map = { en:'en-US', es:'es-ES', fr:'fr-FR', de:'de-DE', it:'it-IT', pt:'pt-BR', ru:'ru-RU', zh:'zh-CN', ja:'ja-JP', ar:'ar-SA', id:'id-ID' };
+    return map[this.lang] || 'en-US';
+  }
+
+  setLanguage(lang) {
+    // Validate language before setting
+    if (!this.translations[lang]) {
+      console.warn('[i18n] Invalid language:', lang);
+      return;
+    }
+    this.lang = lang;
+    localStorage.setItem('lingopair_lang', lang);
+    document.documentElement.lang = lang;
+    console.log('[i18n] Language changed to:', lang);
+    // Apply translations immediately
+    this.applyTranslations();
+    // Update the language button to show the active language flag
+    this._updateLangButton();
+    // Notify listeners
+    window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang } }));
+  }
+
+  _updateLangButton() {
+    const langBtn = document.getElementById('lang-btn');
+    if (langBtn) {
+      const flags = { en:'🇺🇸', es:'🇪🇸', fr:'🇫🇷', de:'🇩🇪', it:'🇮🇹', pt:'🇧🇷', ru:'🇷🇺', zh:'🇨🇳', ja:'🇯🇵', ar:'🇸🇦', id:'🇮🇩' };
+      langBtn.textContent = flags[this.lang] || '🌐';
+    }
+  }
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// GLOBAL I18N INSTANCE (created immediately, initialized asynchronously)
+// ═══════════════════════════════════════════════════════════════════════════════
+const i18n = new I18nManager('en');
+window.i18n = i18n;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GLOBAL UI HELPERS (safe to define before i18n.init())
+// ─────────────────────────────────────────────────────────────────────────────
+window.toggleLangDropdown = () => {
+  document.getElementById('lang-dropdown').classList.toggle('open');
+};
+
+window.setLang = async (lang) => {
+  // Await language change to ensure translations are applied before closing
+  i18n.setLanguage(lang);
+  document.getElementById('lang-dropdown').classList.remove('open');
+};
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  const selector = document.querySelector('.lang-selector');
+  if (selector && !selector.contains(e.target)) {
+    document.getElementById('lang-dropdown').classList.remove('open');
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GOAL TOGGLE HELPER
+// ─────────────────────────────────────────────────────────────────────────────
+let doneCount = 0;
+function toggleGoal(el) {
+  el.classList.toggle('done');
+  const text = el.nextElementSibling;
+  if (el.classList.contains('done')) {
+    el.textContent = '✓';
+    text.classList.add('done');
+    doneCount++;
+  } else {
+    el.textContent = '';
+    text.classList.remove('done');
+    doneCount--;
+  }
+
+  const gp = document.getElementById('goals-progress');
+  gp.dataset.value = doneCount;
+
+  const earned = [20, 15, 30].slice(0, doneCount).reduce((a, b) => a + b, 0);
+  document.getElementById('xp-display').textContent = earned + ' / 65';
+  document.getElementById('xp-bar').style.width = Math.round(earned / 65 * 100) + '%';
+
+  i18n.applyTranslations();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUPABASE CLIENT SETUP
+// ─────────────────────────────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://kzwptgbhcddebxdfnsqx.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6d3B0Z2JoY2RkZWJ4ZGZuc3F4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4Mjk0NzksImV4cCI6MjA4OTQwNTQ3OX0.9ulqg6eSaH2ONzn4yD3wi6ymQ-aShjx_7nMJuOt3Rps';
+window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDERER FUNCTIONS (populate UI with translated data)
+// ─────────────────────────────────────────────────────────────────────────────
+function renderConversations(convs) {
+  const el = document.getElementById('conversations-list');
+  if (!convs || convs.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><p data-i18n="no_convs">No conversations yet.</p><a href="search.html" data-i18n="find_first">Find your first partner →</a></div>`;
+    i18n.translateNode(el);
+    return;
+  }
+  el.innerHTML = convs.map(conv => {
+    const other = conv.other;
+    const name = [other?.first_name, other?.last_name].filter(Boolean).join(' ') || other?.username || 'User';
+    const avatar = other?.photo_url
+      ? `<img src="${other.photo_url}" alt="${name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+      : (other?.avatar_emoji || '🧑');
+    return `<div class="session-item" onclick="window.location='messages.html'" style="cursor:pointer;">
+      <div class="session-avatar">${avatar}</div>
+      <div class="session-info">
+        <div class="session-name">${name}</div>
+        <div class="session-meta"><span data-i18n="conv_started">Started</span> ${i18n.timeAgo(conv.created_at)}</div>
+      </div>
+      <span style="font-size:.72rem;color:var(--muted);">→</span>
+    </div>`;
+  }).join('');
+  i18n.translateNode(el);
+}
+
+function renderLanguages(profile) {
+  const el = document.getElementById('languages-list');
+  let langs = [];
+  try { langs = profile?.native_lang ? JSON.parse(profile.native_lang) : []; } catch (e) {}
+  if (!langs.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:16px 0;"><p data-i18n="no_langs">No languages added yet.</p><a href="profile.html" data-i18n="add_langs">Add languages to your profile →</a></div>`;
+    i18n.translateNode(el);
+    return;
+  }
+  const pctMap = { 'A1': 10, 'A2': 22, 'B1': 40, 'B2': 60, 'C1': 80, 'C2 / Native': 100 };
+  el.innerHTML = langs.map(l => {
+    const pct = l.type === 'native' ? 100 : (pctMap[l.level] || 10);
+    const label = l.type === 'native' ? i18n.t('native') : l.level;
+    return `<div class="lang-progress-item">
+      <div class="lang-row">
+        <span class="lang-flag">${l.flag || '🌐'}</span>
+        <span class="lang-name">${l.language}</span>
+        <span class="lang-pct">${label}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill ${l.type === 'native' ? '' : 'gold'}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderActivity(messages, currentId) {
+  const el = document.getElementById('activity-list');
+  if (!messages || messages.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:.875rem;" data-i18n="no_activity">No activity yet. Start a conversation!</div>`;
+    i18n.translateNode(el);
+    return;
+  }
+  el.innerHTML = messages.slice(0, 4).map(msg => {
+    const isMe = msg.sender_id === currentId;
+    const msgText = isMe ? i18n.t('msg_sent') : i18n.t('msg_received');
+    return `<div class="activity-item">
+      <div class="activity-icon ${isMe ? 'act-session' : 'act-msg'}">${isMe ? '💬' : '📩'}</div>
+      <div class="activity-text">${msgText}</div>
+      <div class="activity-time">${i18n.timeAgo(msg.created_at)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderMatches(users) {
+  const grid = document.getElementById('matches-grid');
+  if (!users || users.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-icon">🔍</div><p data-i18n="no_partners">No partners found yet.</p><a href="search.html" data-i18n="search_partners">Search for partners →</a></div></div>`;
+    i18n.translateNode(grid);
+    return;
+  }
+  grid.innerHTML = users.slice(0, 3).map(u => {
+    const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'User';
+    const avatar = u.photo_url
+      ? `<img src="${u.photo_url}" alt="${name}" style="width:100%;height:100%;object-fit:cover;">`
+      : (u.avatar_emoji || '🧑');
+    let nL = [], lL = [];
+    try {
+      const uls = u.native_lang ? JSON.parse(u.native_lang) : [];
+      nL = uls.filter(l => l.type === 'native').map(l => l.language);
+      lL = uls.filter(l => l.type === 'learning').map(l => l.language);
+    } catch (e) {}
+    const speaks = i18n.t('speaks');
+    const learns = i18n.t('learns');
+    const badges = nL.map(l => `<span class="badge badge-native">${speaks} ${l}</span>`).join('')
+                 + lL.map(l => `<span class="badge badge-learn">${learns} ${l}</span>`).join('');
+    const worldwide = i18n.t('worldwide');
+    const matchNew = i18n.t('match_new');
+    const matchView = i18n.t('match_view');
+    const matchConnect = i18n.t('match_connect');
+    return `<div class="match-card">
+      <div class="match-top"><div class="match-avatar">${avatar}</div><span class="match-pct">${matchNew}</span></div>
+      <div class="match-name">${name}</div>
+      <div class="match-location">${u.country ? '📍 ' + u.country : '🌍 ' + worldwide}</div>
+      <div class="match-langs">${badges}</div>
+      <div class="match-actions">
+        <button class="match-btn" onclick="window.location='search.html'">${matchView}</button>
+        <button class="match-btn primary" onclick="window.location='messages.html'">${matchConnect}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── DASHBOARD RENDERING & LANGUAGE SYNC ───────────────────────────────────────
+// This function re-renders all dynamic content when language changes
+function rerenderDashboardContent() {
+  console.log('[Dashboard] Re-rendering content for language:', i18n.lang);
+  
+  // Re-render all sections that have dynamic content
+  const convList = document.getElementById('conversations-list');
+  const actList = document.getElementById('activity-list');
+  const matchGrid = document.getElementById('matches-grid');
+  
+  // Re-apply translations to all elements
+  i18n.applyTranslations();
+  
+  // If we have cached data, re-render with new translations
+  if (window._dashboardData) {
+    const { convRaw, otherProfiles, messages, matches, profile } = window._dashboardData;
+    
+    if (convRaw && otherProfiles) {
+      const pMap = Object.fromEntries((otherProfiles || []).map(p => [p.id, p]));
+      renderConversations(convRaw.map(c => {
+        const userId = window._currentUserId;
+        return { ...c, other: pMap[c.user_a === userId ? c.user_b : c.user_a] || null };
+      }));
+    }
+    
+    if (messages) {
+      renderActivity(messages, window._currentUserId);
+    }
+    
+    if (matches) {
+      renderMatches(matches);
+    }
+  }
+}
+
+// Listen for language changes and re-render
+window.addEventListener('languageChanged', (e) => {
+  console.log('[i18n] Language changed to:', e.detail.lang);
+  rerenderDashboardContent();
+});
+
+// ── AUTH & INIT ───────────────────────────────────────────────────────────────
+// FIX: Single logout function (was duplicated before — arrow fn + regular fn conflict).
+async function logout() {
+  await window.supabaseClient.auth.signOut();
+  window.location.href = 'register.html';
+}
+
+window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'INITIAL_SESSION' && session) {
+    const userId = session.user.id;
+    const { data: profile } = await window.supabaseClient.from('users').select('*').eq('id', userId).single();
+
+    // Plan label
+    const plan = (profile?.plan || 'free').trim().toLowerCase();
+    const planEl = document.getElementById('sidebar-plan');
+    planEl.dataset.value = plan;
+
+    // Streak
+    const streakDays = profile?.streak_days || 0;
+    document.getElementById('streak-num').textContent = '🔥 ' + streakDays;
+    document.getElementById('streak-sub').dataset.value = streakDays > 0 ? 'keep_up' : 'start';
+
+    // User identity
+    document.getElementById('sidebar-name').textContent =
+      profile?.first_name || profile?.username || session.user.email.split('@')[0];
+    if (profile?.photo_url) {
+      document.getElementById('sidebar-avatar').innerHTML = `<img src="${profile.photo_url}" alt="avatar">`;
+      document.getElementById('topbar-avatar').innerHTML =
+        `<img src="${profile.photo_url}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+
+    // Upgrade banner
+    if (plan === 'free') document.getElementById('upgrade-banner').style.display = 'flex';
+
+    renderLanguages(profile);
+
+    // ─ STATS (fetch all counts in parallel) ─
+    const statsPromise = Promise.all([
+      window.supabaseClient.from('messages').select('*', { count: 'exact', head: true }).eq('sender_id', userId),
+      window.supabaseClient.from('conversations').select('*', { count: 'exact', head: true }).or(`user_a.eq.${userId},user_b.eq.${userId}`),
+      window.supabaseClient.from('users').select('*', { count: 'exact', head: true }),
+    ]).then(([{ count: mC }, { count: cC }, { count: tU }]) => {
+      document.getElementById('stat-sessions').textContent = mC ?? 0;
+      document.getElementById('stat-partners').textContent = cC ?? 0;
+      document.getElementById('stat-members').textContent = tU ?? 0;
+      let langCount = 0;
+      try { langCount = profile?.native_lang ? JSON.parse(profile.native_lang).filter(l => l.type === 'learning').length : 0; } catch (e) {}
+      document.getElementById('stat-languages').textContent = langCount;
+      i18n.applyTranslations();
+    });
+
+    // ─ CONVERSATIONS (fetch and render independently) ─
+    const convPromise = window.supabaseClient
+      .from('conversations').select('id, user_a, user_b, created_at')
+      .or(`user_a.eq.${userId},user_b.eq.${userId}`)
+      .order('created_at', { ascending: false }).limit(4)
+      .then(async ({ data: convRaw }) => {
+        if (convRaw) {
+          const otherIds = convRaw.map(c => c.user_a === userId ? c.user_b : c.user_a);
+          const { data: oP } = await window.supabaseClient
+            .from('users').select('id, first_name, last_name, username, photo_url, avatar_emoji').in('id', otherIds);
+          // Cache for re-rendering on language change
+          if (!window._dashboardData) window._dashboardData = {};
+          window._dashboardData.convRaw = convRaw;
+          window._dashboardData.otherProfiles = oP;
+          const pMap = Object.fromEntries((oP || []).map(p => [p.id, p]));
+          renderConversations(convRaw.map(c => ({ ...c, other: pMap[c.user_a === userId ? c.user_b : c.user_a] || null })));
+          i18n.translateNode(document.getElementById('conversations-list'));
+        }
+      });
+
+    // ─ ACTIVITY (fetch and render independently) ─
+    const activityPromise = window.supabaseClient
+      .from('messages').select('id, sender_id, content, created_at')
+      .eq('sender_id', userId).order('created_at', { ascending: false }).limit(4)
+      .then(({ data: rM }) => {
+        // Cache for re-rendering on language change
+        if (!window._dashboardData) window._dashboardData = {};
+        window._dashboardData.messages = rM;
+        window._currentUserId = userId;
+        renderActivity(rM, userId);
+        i18n.translateNode(document.getElementById('activity-list'));
+      });
+
+    // ─ MATCHES (fetch and render independently) ─
+    const matchesPromise = window.supabaseClient
+      .from('users').select('id, first_name, last_name, username, country, photo_url, avatar_emoji, native_lang, plan')
+      .neq('id', userId).limit(3)
+      .then(({ data: pM }) => {
+        // Cache for re-rendering on language change
+        if (!window._dashboardData) window._dashboardData = {};
+        window._dashboardData.matches = pM;
+        renderMatches(pM);
+        i18n.translateNode(document.getElementById('matches-grid'));
+      });
+
+    // ─ Execute all in parallel (don't wait for all to complete) ─
+    Promise.all([statsPromise, convPromise, activityPromise, matchesPromise]).catch(err => console.error('Error loading dashboard data:', err));
+
+  } else if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session)) {
+    window.location.href = 'register.html';
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ASYNC APP INITIALIZATION (MAIN ENTRY POINT)
+// ═══════════════════════════════════════════════════════════════════════════════
+// This ensures:
+// 1. i18n is fully initialized BEFORE any Supabase data loads
+// 2. All UI elements are translated before they're populated with data
+// 3. No "FOUT" (Flash of Untranslated Text) occurs
+// 4. Language changes are instant and smooth
+async function startApp() {
+  try {
+    // STEP 1: Initialize i18n (load translations, set language, apply to DOM)
+    i18n.init();
+    console.log('✓ i18n initialized with language:', i18n.lang);
+
+    // STEP 2: The Supabase auth listener is already attached above
+    // It will trigger automatically when the page loads, and by that time
+    // i18n will be ready, so all rendered content will be translated.
+
+    console.log('✓ App ready. Waiting for user session...');
+
+  } catch (error) {
+    console.error('✗ App initialization failed:', error);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// KICK OFF THE APP
+// ─────────────────────────────────────────────────────────────────────────────
+startApp();
+</script>
+</body>
+</html>
